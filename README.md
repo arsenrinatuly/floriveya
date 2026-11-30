@@ -4,6 +4,8 @@ Floriveya is a marketplace for flowers, bouquets, chocolates, and gifts from ind
 
 [Live storefront](https://floriveya.vercel.app/) · [Seller dashboard](https://floriveya.vercel.app/seller/)
 
+The hosted instance runs with a sample catalog. It supports the full order-status workflow in the seller dashboard. In this mode, checkout records the order without sending an invoice, processing payment, or arranging delivery.
+
 ## Features
 
 ### Storefront
