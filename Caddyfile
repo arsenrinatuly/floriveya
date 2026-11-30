@@ -1,0 +1,13 @@
+{$DOMAIN} {
+  header X-Content-Type-Options nosniff
+  handle_path /media/* {
+    root * /srv/media
+    file_server
+  }
+  handle {
+    request_body {
+      max_size 8MB
+    }
+    reverse_proxy app:8000
+  }
+}

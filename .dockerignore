@@ -1,0 +1,10 @@
+.git
+.venv/
+.vercel/
+.env
+.env.*
+db.sqlite3*
+media/
+staticfiles/
+frontend/node_modules/
+**/__pycache__/
