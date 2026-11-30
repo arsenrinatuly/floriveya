@@ -59,7 +59,7 @@ python manage.py runserver
 
 Open the [storefront](http://127.0.0.1:8000/) or [Django admin](http://127.0.0.1:8000/admin/). Use `python manage.py createsuperuser` to create an admin account. Sellers can apply from their dashboard. An admin approves the application and can maintain cities, shops, and public reviews.
 
-To try the purchase flow locally, run `python manage.py load_demo` and optionally `python manage.py seed_product_translations`. Use a separate database for this catalog.
+To try the purchase flow locally, run `python manage.py load_demo` and optionally `python manage.py seed_product_translations`. Use a separate database for this catalog. When seeding a hosted demo, set `FLORIVEYA_DEMO_BUYER_PASSWORD` and `FLORIVEYA_DEMO_SELLER_PASSWORD` as secrets if you need shared sign-in credentials. Without them, the seeder generates random passwords for new hosted demo accounts.
 
 ```sh
 pnpm --dir frontend install --frozen-lockfile

@@ -1,4 +1,5 @@
 import io
+import os
 
 from PIL import Image, ImageDraw
 from django.conf import settings
@@ -7,6 +8,7 @@ from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils.crypto import get_random_string
 
 from marketplace.models import City, Product, ProductPhoto, Shop
 from marketplace.sandbox import TEST_BUYER_PHONE, TEST_SELLER_PHONE
@@ -67,7 +69,9 @@ class Command(BaseCommand):
             if not created and account.first_name != name:
                 raise CommandError(f"Телефон уже занят: {phone}. Используйте отдельную демобазу.")
             if created:
-                account.set_password(password)
+                role = "BUYER" if phone == TEST_BUYER_PHONE else "SELLER"
+                configured = os.environ.get(f"FLORIVEYA_DEMO_{role}_PASSWORD")
+                account.set_password(configured or (password if settings.DEBUG else get_random_string(32)))
                 account.save(update_fields=["password"])
         seller = account
         for city, name, color, title, description, category, price, photo in PRODUCTS:
