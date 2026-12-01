@@ -36,8 +36,8 @@
 .collection-heading h2,.landing-guide h2 {font-size:clamp(2.6rem,5vw,4.6rem);margin:0}
 .collection-link {display:inline-flex;gap:8px;align-items:center;min-height:44px;font-weight:600;font-size:.9rem;text-underline-offset:4px}
 .collection-link:hover {text-decoration:underline}
-.collection-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.collection {display:grid;position:relative;isolation:isolate;min-width:0;aspect-ratio:1.18;align-items:end;overflow:hidden;border-radius:18px;background:var(--soft)}
+.collection-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.collection {display:grid;position:relative;isolation:isolate;min-width:0;aspect-ratio:1.6;align-items:end;overflow:hidden;border-radius:18px;background:var(--soft)}
 .collection > img {position:absolute;inset:0;height:100%;object-fit:cover;z-index:-2;transition:transform .55s var(--ease)}
 .collection::before {content:"";position:absolute;inset:32% 0 0;background:linear-gradient(transparent,#291019c9);z-index:-1}
 .collection:hover > img {transform:scale(1.035)}
@@ -122,7 +122,6 @@ dialog::backdrop {background:#34162491;backdrop-filter:blur(4px)}
   .landing .video-hero .primary {min-height:45px;padding-inline:18px}
   .collection-heading {margin-bottom:14px}
   .collection-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .collection:first-child {grid-column:1 / -1;aspect-ratio:2.05}
   .collection {aspect-ratio:1;border-radius:12px}
   .collection-caption {padding:10px}
   .collection-caption span {width:30px;height:30px;font-size:.95rem}

@@ -73,7 +73,6 @@ class Product(models.Model):
 
     class Category(models.TextChoices):
         BOUQUETS = "bouquets", "Букеты"
-        FLOWERS = "flowers", "Цветы"
         GIFTS = "gifts", "Подарки"
         SWEETS = "sweets", "Сладости"
 

@@ -650,7 +650,11 @@ def save_seller_product(request, shop, product_id):
         if not 1 <= len(title) <= 100 or not 1 <= len(description) <= 1000:
             return fail("Укажите название и описание для ручного перевода.")
         manual[language] = (title, description)
-    form = ProductForm(request.POST, request.FILES, instance=product)
+    fields = request.POST
+    if fields.get("category") == "flowers":
+        fields = fields.copy()
+        fields["category"] = Product.Category.BOUQUETS
+    form = ProductForm(fields, request.FILES, instance=product)
     if not form.is_valid():
         return fail(" ".join(message for messages in form.errors.values() for message in messages))
     if not form.cleaned_data["image"] and form.cleaned_data["active"]:

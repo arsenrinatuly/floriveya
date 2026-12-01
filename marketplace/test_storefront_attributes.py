@@ -38,6 +38,14 @@ class StorefrontAttributesTests(TestCase):
         self.assertEqual(response.json()["product"]["colors"], ["cream", "pink"])
         self.assertEqual(self.client.get(api, query).json()["products"], [])
 
+    def test_old_flower_category_links_open_the_bouquet_selection(self):
+        self.assertNotIn("flowers", {item["id"] for item in self.client.get("/api/bootstrap/").json()["categories"]})
+        query = {"city": self.city.pk}
+        old_path = self.client.get("/api/catalog/", {**query, "category": "flowers"}).json()
+        bouquet_path = self.client.get("/api/catalog/", {**query, "category": "bouquets"}).json()
+        self.assertEqual(old_path, bouquet_path)
+        self.assertIn(self.white.pk, [item["id"] for item in bouquet_path["products"]])
+
     def test_social_links_owner_only_validated_and_exposed_on_shop_page(self):
         endpoint = f"/api/seller/shops/{self.shop.pk}/social-links/"
         links = {"instagram": "https://www.instagram.com/shop.name/?igsh=example", "tiktok": "https://www.tiktok.com/@shop.name"}

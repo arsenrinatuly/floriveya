@@ -59,6 +59,8 @@ class ProductSerializer(serializers.ModelSerializer):
 
     def to_representation(self, product):
         result = super().to_representation(product)
+        if product.category == "flowers":
+            result["category"] = Product.Category.BOUQUETS
         language = SITE_LANGUAGE.get()
         result["contentLanguage"] = product.source_language
         if not self.context.get("original") and language != product.source_language:
@@ -88,7 +90,9 @@ def listing(request):
     products = public_products().filter(shop__city_id=int(city))
     category = request.query_params.get("category")
     query = request.query_params.get("q", "").strip()[:100]
-    if category:
+    if category in {"flowers", Product.Category.BOUQUETS}:
+        products = products.filter(category__in=("flowers", Product.Category.BOUQUETS))
+    elif category:
         products = products.filter(category=category)
     if query:
         products = products.filter(

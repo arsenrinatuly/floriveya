@@ -25,7 +25,7 @@ class OrderImprovementsTests(TestCase):
             city=self.city, owner=self.owner, name="Цветы", delivery_days=[self.chosen_date.weekday()],
             delivery_windows=["13:00-16:00"],
         )
-        self.item = Product.objects.create(shop=self.shop, category="flowers", price=4500, title="Букет")
+        self.item = Product.objects.create(shop=self.shop, category="bouquets", price=4500, title="Букет")
         self.order = Order.objects.create(
             request_id=uuid.uuid4(), buyer=self.buyer, shop=self.shop, product=self.item,
             title=self.item.title, city=self.city.name, price=4500, phone="+77001234567",

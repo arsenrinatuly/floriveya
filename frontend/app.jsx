@@ -1381,7 +1381,6 @@ function catalogUrl(id) {
 
 const collectionLinks = [
   { id: 'bouquets', title: t("Букеты"), image: 'peonies.jpg' },
-  { id: 'flowers', title: t("Цветы"), image: 'tulips.jpg' },
   { id: 'sweets', title: t("Шоколад и сладости"), image: 'chocolate.jpg' },
 ];
 
@@ -1477,7 +1476,10 @@ function CatalogSort({ value, onChange }) {
 function Catalog({ city, categories, occasions, colors, bookingStart, bookingEnd, chooseCity, addToCart }) {
   const params = new URLSearchParams(location.search);
   const [search, setSearch] = useState(() => (params.get('q') ?? '').slice(0, 100));
-  const [category, setCategory] = useState(() => categories.some((item) => item.id === params.get('category')) ? params.get('category') : '');
+  const [category, setCategory] = useState(() => {
+    const category = params.get('category') === 'flowers' ? 'bouquets' : params.get('category');
+    return categories.some((item) => item.id === category) ? category : '';
+  });
   const [sort, setSort] = useState(() => ['price_asc', 'price_desc'].includes(params.get('sort')) ? params.get('sort') : '');
   const [occasion, setOccasion] = useState(() => occasions.some((item) => item.id === params.get('occasion')) ? params.get('occasion') : '');
   const [color, setColor] = useState(() => colors.some((item) => item.id === params.get('color')) ? params.get('color') : '');

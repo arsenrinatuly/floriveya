@@ -12,7 +12,7 @@ class StorefrontLocaleTests(TestCase):
         self.city = City.objects.create(name="Астана", name_kk="Астана")
         self.shop = Shop.objects.create(city=self.city, owner=self.seller, name="Белая ветка")
         self.product = Product.objects.create(
-            shop=self.shop, category="flowers", title="Белые цветы",
+            shop=self.shop, category="bouquets", title="Белые цветы",
             description="Букет в бумаге", image="flowers.jpg", price=5000,
         )
 
@@ -23,7 +23,7 @@ class StorefrontLocaleTests(TestCase):
         url = f"/api/seller/shops/{self.shop.pk}/products/{self.product.pk}/"
         fields = {
             "title": self.product.title, "description": self.product.description,
-            "source_language": "ru", "category": "flowers", "price": self.product.price, "active": "on",
+            "source_language": "ru", "category": "bouquets", "price": self.product.price, "active": "on",
         }
         response = self.client.post(url, {
             **fields, "manual_en": "1", "title_en": "White Flowers", "description_en": "Wrapped bouquet",

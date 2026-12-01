@@ -21,11 +21,11 @@ ACCOUNTS = (
 PRODUCTS = (
     ("Алматы", "Мята и пион", "#963e65", "Пионовый этюд", "Розовые пионы, ромашки и эвкалипт. Виртуальный образец букета.", "bouquets", 23900, "peony-study/view-0.jpg"),
     ("Алматы", "Мята и пион", "#963e65", "Розовое письмо", "Пионы и ранункулюсы", "bouquets", 24900, "peonies.jpg"),
-    ("Алматы", "Белая ветка", "#44715b", "Белое утро", "Охапка белых тюльпанов", "flowers", 15900, "tulips.jpg"),
+    ("Алматы", "Белая ветка", "#44715b", "Белое утро", "Охапка белых тюльпанов", "bouquets", 15900, "tulips.jpg"),
     ("Алматы", "Малиновый сад", "#934035", "Коробка радости", "Ассорти шоколадных трюфелей", "sweets", 8500, "chocolate.jpg"),
     ("Алматы", "Мята и пион", "#963e65", "Трюфели к букету", "Шоколадные трюфели в подарочной коробке", "sweets", 5900, "chocolate.jpg"),
     ("Астана", "Мята и пион", "#963e65", "Нежный комплимент", "Розовый букет с ранункулюсами", "bouquets", 21900, "peonies.jpg"),
-    ("Астана", "Белая ветка", "#44715b", "Тюльпаны к чаю", "Белые тюльпаны в упаковке", "flowers", 14900, "tulips.jpg"),
+    ("Астана", "Белая ветка", "#44715b", "Тюльпаны к чаю", "Белые тюльпаны в упаковке", "bouquets", 14900, "tulips.jpg"),
     ("Шымкент", "Малиновый сад", "#934035", "Шоколад в подарок", "Коробка шоколадных конфет", "sweets", 8500, "chocolate.jpg"),
 )
 
@@ -40,7 +40,6 @@ COLORS_BY_TITLE = {
 
 OCCASIONS_BY_CATEGORY = {
     "bouquets": ["birthday", "just-because"],
-    "flowers": ["thanks", "just-because"],
     "sweets": ["birthday", "thanks"],
 }
 
@@ -87,7 +86,8 @@ class Command(BaseCommand):
             product, created = Product.objects.get_or_create(
                 shop=shop, title=title, defaults={
                     "description": description, "category": category, "price": price,
-                    "occasions": OCCASIONS_BY_CATEGORY[category], "colors": COLORS_BY_TITLE.get(title, []),
+                    "occasions": ["thanks", "just-because"] if photo == "tulips.jpg" else OCCASIONS_BY_CATEGORY[category],
+                    "colors": COLORS_BY_TITLE.get(title, []),
                 },
             )
             if created or not product.image:
