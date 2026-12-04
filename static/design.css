@@ -338,7 +338,6 @@ dialog::backdrop {background:#34162491;backdrop-filter:blur(4px)}
 .florists-entry strong {white-space:normal;font-size:1rem}
 .florists-entry > span:first-child > span {font-size:.83rem;color:var(--muted)}
 .florists-entry-arrow {display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;background:#fff9f6;font-size:1.3rem}
-.florists-catalog-entry {margin-top:18px}
 .florists-directory {padding-block:24px 58px}
 .florists-hero {display:grid;grid-template-columns:1fr 1fr;min-height:340px;align-items:stretch;overflow:hidden;border-radius:26px;background:#ead2d7;margin-bottom:25px}
 .florists-hero > div {align-self:center;padding:clamp(24px,5vw,70px)}
@@ -365,3 +364,15 @@ dialog::backdrop {background:#34162491;backdrop-filter:blur(4px)}
   .florists-hero img {height:auto;aspect-ratio:1.9}
   .florists-hero h1 {font-size:clamp(2.8rem,11vw,4.6rem)}
 }
+.card .photo .catalog-image-caption {position:absolute;inset:auto auto 8px 8px;width:auto;height:auto;padding:4px 8px;border-radius:8px;background:#fff9f6;color:var(--wine);font-size:.64rem;line-height:1.2;box-shadow:0 1px 4px #29101926}
+.card .product:hover .catalog-image-caption {transform:none;background:#fff9f6;color:var(--wine)}
+.external-order-link {display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-height:40px;padding:4px 7px;border:1px solid var(--line);border-radius:12px;font-size:.75rem;font-weight:600}
+.external-order-link:hover {background:var(--pink)}
+.florist-card {scroll-margin-top:18px}
+.florist-card:target {border-color:var(--accent)}
+@media (max-width:600px) {
+  .card .card-actions:has(.external-order-link) {align-items:stretch;flex-direction:column}
+  .external-order-link {min-height:44px}
+}
+
+.florist-catalog-illustration {width:100%;height:100%;background-image:url("/static/assets/astana-bouquet-illustrations.jpg");background-size:200% 200%;background-repeat:no-repeat}

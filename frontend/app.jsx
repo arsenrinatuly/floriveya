@@ -1260,19 +1260,26 @@ function VideoHero({ city }) {
 }
 
 function ProductCard({ item, addToCart }) {
+  const external = item.external;
+  const externalLink = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
   return <article className="card">
-    <a className="product" href={'/products/' + item.id + '/'}>
-      <div className="photo"><img src={item.image} alt="" loading="lazy" /></div>
+    <a className="product" href={external?.photos ?? ('/products/' + item.id + '/')} {...externalLink}>
+      <div className="photo">
+        {external?.illustrationTile ? <div className="florist-catalog-illustration" aria-hidden="true"
+          style={{ backgroundPosition: external.illustrationTile }} /> : <img src={item.image} alt="" loading="lazy" />}
+        {external && <span className="catalog-image-caption">{t("Иллюстрация")}</span>}
+      </div>
       <div className="product-info"><div><h3 lang={item.contentLanguage}>{item.title}</h3><p lang={item.contentLanguage}>{item.description}</p></div><strong>{money(item.price)}</strong></div>
     </a>
-    {item.stock !== 0 && item.shop.deliverySlots?.[0] && <p className="card-delivery">
+    {!external && item.stock !== 0 && item.shop.deliverySlots?.[0] && <p className="card-delivery">
       {item.shop.deliverySlots[0].day === 0 ? t("Сегодня") : item.shop.deliverySlots[0].day === 1 ?
         t("Завтра") : dateLabel(item.shop.deliverySlots[0].date)} · {slotLabel(item.shop.deliverySlots[0])}
     </p>}
     <div className="card-actions">
-      <a className="store-link" href={'/shops/' + item.shop.id + '/'}><ShopBadge shop={item.shop} /></a>
-      {item.stock === 0 ? <span className="stock-note">{t("Нет в наличии")}</span> :
-        <button type="button" className="card-add" aria-label={t("В корзину · ") + item.title} onClick={() => addToCart(item)}>+</button>}
+      <a className="store-link" href={external?.profile ?? ('/shops/' + item.shop.id + '/')}><ShopBadge shop={item.shop} /></a>
+      {external ? <a className="external-order-link" href={external.contact} {...externalLink}>{t("Связаться")} <span aria-hidden="true">↗︎</span></a> :
+        item.stock === 0 ? <span className="stock-note">{t("Нет в наличии")}</span> :
+          <button type="button" className="card-add" aria-label={t("В корзину · ") + item.title} onClick={() => addToCart(item)}>+</button>}
     </div>
   </article>;
 }
@@ -1386,16 +1393,46 @@ const collectionLinks = [
 ];
 
 const astanaFloristsPath = '/astana/florists/';
+const directoryLanguage = { ru: 0, kk: 1, en: 2 }[locale] ?? 0;
 
-function AstanaFloristsLink() {
-  return <a className="florists-entry" href={astanaFloristsPath}>
-    <span><strong>{t("Цветочные Астаны")}</strong><span>{t("Букеты из Instagram и контакты магазинов")}</span></span>
+function instagramProfile(shop) {
+  return 'https://www.instagram.com/' + shop.handle + '/';
+}
+
+function instagramPhotos(shop) {
+  return 'https://www.instagram.com/stories/highlights/' + shop.highlight + '/';
+}
+
+function floristContact(shop) {
+  return shop.whatsapp ? 'https://wa.me/' + shop.whatsapp : instagramProfile(shop);
+}
+
+const catalogFloristOffers = astanaFlorists.map((shop) => ({
+  id: 'astana-' + shop.handle,
+  contentLanguage: locale,
+  title: shop.example[directoryLanguage],
+  description: t("Цена из Instagram · наличие у магазина"),
+  image: shop.illustration ? '/static/assets/' + shop.illustration : null,
+  price: shop.price,
+  colors: shop.colors,
+  shop: { name: shop.name },
+  searchText: [shop.name, shop.handle, ...shop.example, ...shop.description].join(' ').toLocaleLowerCase(),
+  external: {
+    profile: astanaFloristsPath + '#' + shop.handle,
+    photos: instagramPhotos(shop),
+    contact: floristContact(shop),
+    illustrationTile: shop.illustrationTile,
+  },
+}));
+
+function AstanaFloristsLink({ city }) {
+  return <a className="florists-entry" href={catalogUrl(city.id) + '?category=bouquets'}>
+    <span><strong>{t("Букеты в Астане")}</strong><span>{t("Букеты местных цветочных в каталоге")}</span></span>
     <span aria-hidden="true" className="florists-entry-arrow">→</span>
   </a>;
 }
 
 function AstanaFlorists() {
-  const languageIndex = { ru: 0, kk: 1, en: 2 }[locale] ?? 0;
   return <main className="wrap florists-directory">
     <a className="back-link" href="/">{t("Главная")}</a>
     <section className="florists-hero" aria-labelledby="florists-title">
@@ -1409,21 +1446,21 @@ function AstanaFlorists() {
     <section id="astana-shops" aria-label={t("Магазины Астаны")}>
       <p className="florists-note">{t("Цены взяты из актуального в Instagram. Наличие, цену и доставку уточняйте напрямую у магазина.")}</p>
       <div className="florists-grid">
-        {astanaFlorists.map((shop) => <article className="florist-card" key={shop.handle}>
+        {astanaFlorists.map((shop) => <article className="florist-card" key={shop.handle} id={shop.handle}>
           <div className="florist-heading">
             <h2>{shop.name}</h2>
-            <a href={'https://www.instagram.com/' + shop.handle + '/'} target="_blank" rel="noopener noreferrer">{'@' + shop.handle}</a>
+            <a href={instagramProfile(shop)} target="_blank" rel="noopener noreferrer">{'@' + shop.handle}</a>
           </div>
-          <p>{shop.description[languageIndex]}</p>
-          <p className="florist-address">{shop.address[languageIndex]}{shop.hours && ' · ' + shop.hours}</p>
+          <p>{shop.description[directoryLanguage]}</p>
+          <p className="florist-address">{shop.address[directoryLanguage]}{shop.hours && ' · ' + shop.hours}</p>
           <div className="florist-example">
-            <span>{shop.example[languageIndex]}</span>
+            <span>{shop.example[directoryLanguage]}</span>
             <strong>{money(shop.price)}</strong>
           </div>
           <div className="florist-actions">
-            <a className="button primary" href={'https://www.instagram.com/stories/highlights/' + shop.highlight + '/'}
+            <a className="button primary" href={instagramPhotos(shop)}
               target="_blank" rel="noopener noreferrer">{t("Фото и цены")} <span aria-hidden="true">↗︎</span></a>
-            <a className="button outline" href={shop.whatsapp ? 'https://wa.me/' + shop.whatsapp : 'https://www.instagram.com/' + shop.handle + '/'}
+            <a className="button outline" href={floristContact(shop)}
               target="_blank" rel="noopener noreferrer">{shop.whatsapp ? 'WhatsApp' : 'Instagram'}</a>
           </div>
         </article>)}
@@ -1432,7 +1469,7 @@ function AstanaFlorists() {
   </main>;
 }
 
-function Landing({ city, occasions }) {
+function Landing({ city, occasions, astana }) {
   return <main className="landing">
     <VideoHero city={city} />
     <section className="wrap collections" aria-labelledby="collections-title">
@@ -1448,7 +1485,7 @@ function Landing({ city, occasions }) {
         </a>)}
       </div>
     </section>
-    <div className="wrap florists-entry-wrap"><AstanaFloristsLink /></div>
+    {astana && <div className="wrap florists-entry-wrap"><AstanaFloristsLink city={astana} /></div>}
     <section className="wrap occasion-links" aria-labelledby="occasion-title">
       <h2 id="occasion-title">{t("По случаю")}</h2>
       <div>{occasions.map(({ id, name }) => <a className="button outline" key={id}
@@ -1559,14 +1596,22 @@ function Catalog({ city, categories, occasions, colors, bookingStart, bookingEnd
     return () => { clearTimeout(timer); controller.abort(); };
   }, [city, category, retry, search, sort, available, price, when, occasion, color, deliveryDateFilter]);
   const filtered = Boolean(search || category || sort || price || available || when || occasion || color || deliveryDateFilter);
-  const countLabel = new Intl.PluralRules(formatLocale).select(result?.length ?? 0);
+  const searchText = search.trim().toLocaleLowerCase();
+  const externalOffers = city?.name_ru === 'Астана' && (!category || category === 'bouquets')
+    && !available && !when && !deliveryDateFilter && !occasion
+    ? catalogFloristOffers.filter((item) => (!price || item.price <= Number(price))
+      && (!color || item.colors.includes(color)) && (!searchText || item.searchText.includes(searchText)))
+    : [];
+  const results = result && [...externalOffers, ...result];
+  if (externalOffers.length && sort) results?.sort((first, second) =>
+    sort === 'price_asc' ? first.price - second.price : second.price - first.price);
+  const countLabel = new Intl.PluralRules(formatLocale).select(results?.length ?? 0);
   return <main className="catalog-page">
     <section className="catalog wrap" id="catalog">
       <div className="catalog-heading">
         <div><p className="eyebrow">{city?.name || t("Казахстан")}</p><h1>{t("Цветы и подарки")}</h1></div>
         <button className="button outline" onClick={chooseCity}>{city ? t("Сменить город") : t("Выбрать город")}</button>
       </div>
-      {city?.name_ru === 'Астана' && <div className="florists-catalog-entry"><AstanaFloristsLink /></div>}
       <div className="filters catalog-categories" role="group" aria-label={t("Категории")}>
         {[{ id: '', name: t("Все товары") }, ...categories].map((item) => <button type="button" key={item.id}
           aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>{item.name}</button>)}
@@ -1613,15 +1658,15 @@ function Catalog({ city, categories, occasions, colors, bookingStart, bookingEnd
           <label className="catalog-check"><input type="checkbox" checked={available} onChange={(event) => setAvailable(event.target.checked)} /> {t("В наличии")}</label>
         </aside>}
         <div className="catalog-results">
-          {city && <p className="result-count" role="status">{result && result.length + ' ' +
+          {city && <p className="result-count" role="status">{results && results.length + ' ' +
             ({ one: t("товар"), few: t("товара") }[countLabel] || t("товаров"))}</p>}
           <div className="grid catalog-grid" aria-busy={Boolean(city && !result && !failure)}>
             {!city && <p className="empty">{t("Выберите город, чтобы увидеть предложения местных магазинов.")}</p>}
             {city && failure && <div className="empty"><ErrorText error={failure} />
               <button className="button outline action-spaced" onClick={() => setRetry(retry + 1)}>{t("Повторить")}</button></div>}
             {city && !result && !failure && <div className="empty"><Loader block label={t("Загрузка каталога")} /></div>}
-            {result?.length === 0 && <p className="empty">{search || category || price || available || when || occasion || color || deliveryDateFilter ? t("По выбранным условиям ничего не найдено.") : t("В этом городе пока нет опубликованных товаров.")}</p>}
-            {result?.map((item) => <ProductCard key={item.id} item={item} addToCart={addToCart} />)}
+            {results?.length === 0 && <p className="empty">{search || category || price || available || when || occasion || color || deliveryDateFilter ? t("По выбранным условиям ничего не найдено.") : t("В этом городе пока нет опубликованных товаров.")}</p>}
+            {results?.map((item) => <ProductCard key={item.id} item={item} addToCart={addToCart} />)}
           </div>
         </div>
       </div>
@@ -1768,7 +1813,7 @@ function App() {
     {page?.type === 'astana-florists' ? <AstanaFlorists /> : data && (sellerPage ? <Seller categories={data.categories} occasions={data.occasions ?? []} colors={data.colors ?? []} cities={data.cities} onApproval={setUser} user={user} publicDemo={data.publicDemo} openAuth={() => account('login')} /> :
       page?.type === 'product' ? <ProductPage item={page.product} city={page} checkout={checkout} addToCart={addToCart} /> :
       page?.type === 'shop' ? <ShopPage page={page} addToCart={addToCart} /> :
-      page ? <Catalog city={city} categories={data.categories} occasions={data.occasions ?? []} colors={data.colors ?? []} bookingStart={data.bookingStart} bookingEnd={data.bookingEnd} chooseCity={() => setView('city')} addToCart={addToCart} /> : <Landing city={city} occasions={data.occasions ?? []} />)}
+      page ? <Catalog city={city} categories={data.categories} occasions={data.occasions ?? []} colors={data.colors ?? []} bookingStart={data.bookingStart} bookingEnd={data.bookingEnd} chooseCity={() => setView('city')} addToCart={addToCart} /> : <Landing city={city} occasions={data.occasions ?? []} astana={data.cities.find((item) => item.name_ru === 'Астана')} />)}
     <footer className="wrap"><Brand /><nav className="footer-links" aria-label={t("Документы")}>
       <a href="/terms/">{t("Пользовательское соглашение")}</a><a href="/privacy/">{t("Политика конфиденциальности")}</a>
     </nav></footer>
