@@ -364,11 +364,5 @@ dialog::backdrop {background:#34162491;backdrop-filter:blur(4px)}
   .florists-hero img {height:auto;aspect-ratio:1.9}
   .florists-hero h1 {font-size:clamp(2.8rem,11vw,4.6rem)}
 }
-.external-order-link {display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-height:40px;padding:4px 7px;border:1px solid var(--line);border-radius:12px;font-size:.75rem;font-weight:600}
-.external-order-link:hover {background:var(--pink)}
 .florist-card {scroll-margin-top:18px}
 .florist-card:target {border-color:var(--accent)}
-@media (max-width:600px) {
-  .card .card-actions:has(.external-order-link) {align-items:stretch;flex-direction:column}
-  .external-order-link {min-height:44px}
-}

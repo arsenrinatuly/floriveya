@@ -355,7 +355,9 @@ function Checkout({ item, cart, user, onAuth, onOrder, publicDemo, unavailable, 
           <label>{t("Телефон получателя")}<input name="recipientPhone" type="tel" maxLength={22} /></label>
         </details>
         <label>{t("Комментарий к заказу")}<textarea name="note" maxLength={500} rows={2} /></label>
-        <p className="dialog-note">{t("Магазин получит заказ и выставит счёт по указанному номеру.")}</p></>}
+        <p className="dialog-note">{shop?.invoiceReady === false
+          ? t("Заказ сохранится. Магазин сможет выставить счёт после подключения кабинета.")
+          : t("Магазин получит заказ и выставит счёт по указанному номеру.")}</p></>}
         <DeliveryOptions slots={shop?.deliverySlots} />
         <details className="gift-details">
           <summary>{t("Добавить текст для открытки")}</summary>
@@ -1260,24 +1262,19 @@ function VideoHero({ city }) {
 }
 
 function ProductCard({ item, addToCart }) {
-  const external = item.external;
-  const externalLink = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
   return <article className="card">
-    <a className="product" href={external?.photos ?? ('/products/' + item.id + '/')} {...externalLink}>
-      <div className="photo">
-        <img src={item.image} alt="" loading="lazy" />
-      </div>
+    <a className="product" href={'/products/' + item.id + '/'}>
+      <div className="photo"><img src={item.image} alt="" loading="lazy" /></div>
       <div className="product-info"><div><h3 lang={item.contentLanguage}>{item.title}</h3><p lang={item.contentLanguage}>{item.description}</p></div><strong>{money(item.price)}</strong></div>
     </a>
-    {!external && item.stock !== 0 && item.shop.deliverySlots?.[0] && <p className="card-delivery">
+    {item.stock !== 0 && item.shop.deliverySlots?.[0] && <p className="card-delivery">
       {item.shop.deliverySlots[0].day === 0 ? t("Сегодня") : item.shop.deliverySlots[0].day === 1 ?
         t("Завтра") : dateLabel(item.shop.deliverySlots[0].date)} · {slotLabel(item.shop.deliverySlots[0])}
     </p>}
     <div className="card-actions">
-      <a className="store-link" href={external?.profile ?? ('/shops/' + item.shop.id + '/')}><ShopBadge shop={item.shop} /></a>
-      {external ? <a className="external-order-link" href={external.contact} {...externalLink}>{t("Связаться")} <span aria-hidden="true">↗︎</span></a> :
-        item.stock === 0 ? <span className="stock-note">{t("Нет в наличии")}</span> :
-          <button type="button" className="card-add" aria-label={t("В корзину · ") + item.title} onClick={() => addToCart(item)}>+</button>}
+      <a className="store-link" href={'/shops/' + item.shop.id + '/'}><ShopBadge shop={item.shop} /></a>
+      {item.stock === 0 ? <span className="stock-note">{t("Нет в наличии")}</span> :
+        <button type="button" className="card-add" aria-label={t("В корзину · ") + item.title} onClick={() => addToCart(item)}>+</button>}
     </div>
   </article>;
 }
@@ -1390,7 +1387,6 @@ const collectionLinks = [
   { id: 'sweets', title: t("Шоколад и сладости"), image: 'chocolate.jpg' },
 ];
 
-const astanaFloristsPath = '/astana/florists/';
 const directoryLanguage = { ru: 0, kk: 1, en: 2 }[locale] ?? 0;
 
 function instagramProfile(shop) {
@@ -1404,23 +1400,6 @@ function instagramPhotos(shop) {
 function floristContact(shop) {
   return shop.whatsapp ? 'https://wa.me/' + shop.whatsapp : instagramProfile(shop);
 }
-
-const catalogFloristOffers = astanaFlorists.map((shop) => ({
-  id: 'astana-' + shop.handle,
-  contentLanguage: locale,
-  title: shop.example[directoryLanguage],
-  description: t("Цена из Instagram · наличие у магазина"),
-  image: '/static/assets/' + shop.photo,
-  price: shop.price,
-  colors: shop.colors,
-  shop: { name: shop.name },
-  searchText: [shop.name, shop.handle, ...shop.example, ...shop.description].join(' ').toLocaleLowerCase(),
-  external: {
-    profile: astanaFloristsPath + '#' + shop.handle,
-    photos: instagramPhotos(shop),
-    contact: floristContact(shop),
-  },
-}));
 
 function AstanaFloristsLink({ city }) {
   return <a className="florists-entry" href={catalogUrl(city.id) + '?category=bouquets'}>
@@ -1593,16 +1572,7 @@ function Catalog({ city, categories, occasions, colors, bookingStart, bookingEnd
     return () => { clearTimeout(timer); controller.abort(); };
   }, [city, category, retry, search, sort, available, price, when, occasion, color, deliveryDateFilter]);
   const filtered = Boolean(search || category || sort || price || available || when || occasion || color || deliveryDateFilter);
-  const searchText = search.trim().toLocaleLowerCase();
-  const externalOffers = city?.name_ru === 'Астана' && (!category || category === 'bouquets')
-    && !available && !when && !deliveryDateFilter && !occasion
-    ? catalogFloristOffers.filter((item) => (!price || item.price <= Number(price))
-      && (!color || item.colors.includes(color)) && (!searchText || item.searchText.includes(searchText)))
-    : [];
-  const results = result && [...externalOffers, ...result];
-  if (externalOffers.length && sort) results?.sort((first, second) =>
-    sort === 'price_asc' ? first.price - second.price : second.price - first.price);
-  const countLabel = new Intl.PluralRules(formatLocale).select(results?.length ?? 0);
+  const countLabel = new Intl.PluralRules(formatLocale).select(result?.length ?? 0);
   return <main className="catalog-page">
     <section className="catalog wrap" id="catalog">
       <div className="catalog-heading">
@@ -1655,15 +1625,15 @@ function Catalog({ city, categories, occasions, colors, bookingStart, bookingEnd
           <label className="catalog-check"><input type="checkbox" checked={available} onChange={(event) => setAvailable(event.target.checked)} /> {t("В наличии")}</label>
         </aside>}
         <div className="catalog-results">
-          {city && <p className="result-count" role="status">{results && results.length + ' ' +
+          {city && <p className="result-count" role="status">{result && result.length + ' ' +
             ({ one: t("товар"), few: t("товара") }[countLabel] || t("товаров"))}</p>}
           <div className="grid catalog-grid" aria-busy={Boolean(city && !result && !failure)}>
             {!city && <p className="empty">{t("Выберите город, чтобы увидеть предложения местных магазинов.")}</p>}
             {city && failure && <div className="empty"><ErrorText error={failure} />
               <button className="button outline action-spaced" onClick={() => setRetry(retry + 1)}>{t("Повторить")}</button></div>}
             {city && !result && !failure && <div className="empty"><Loader block label={t("Загрузка каталога")} /></div>}
-            {results?.length === 0 && <p className="empty">{search || category || price || available || when || occasion || color || deliveryDateFilter ? t("По выбранным условиям ничего не найдено.") : t("В этом городе пока нет опубликованных товаров.")}</p>}
-            {results?.map((item) => <ProductCard key={item.id} item={item} addToCart={addToCart} />)}
+            {result?.length === 0 && <p className="empty">{search || category || price || available || when || occasion || color || deliveryDateFilter ? t("По выбранным условиям ничего не найдено.") : t("В этом городе пока нет опубликованных товаров.")}</p>}
+            {result?.map((item) => <ProductCard key={item.id} item={item} addToCart={addToCart} />)}
           </div>
         </div>
       </div>

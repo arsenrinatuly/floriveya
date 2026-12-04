@@ -89,4 +89,6 @@ Set these values in Vercel’s environment settings or export them locally befor
 
 Gemini receives listing titles and descriptions along with the source and target languages. Orders, customer details, and uploaded images stay in the application. On Vercel, uploads are stored in PostgreSQL.
 
+Run `python manage.py publish_astana_catalog` on the target database to publish the photographed Astana bouquets and retire the original demo products and shared demo accounts. For Vercel, run the command with the production database and Vercel storage settings so photos are served from PostgreSQL. Imported shops have separate order queues. In Django admin, assign each shop to its verified seller account when the seller is onboarded. Until then, checkout displays that the shop can issue an invoice once its seller account is connected.
+
 For a self-hosted deployment, copy `.env.example` to `.env`, configure your domain and secrets, then run `docker compose up -d --build`. Compose applies migrations and loads the city directory on startup. To release expired stock reservations even when the site has no traffic, schedule `python manage.py expire_orders` in the deployment environment.

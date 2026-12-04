@@ -30,6 +30,12 @@ class ShopSerializer(serializers.ModelSerializer):
     deliveryTerms = serializers.SerializerMethodField()
     deliverySlots = serializers.SerializerMethodField()
 
+    def to_representation(self, shop):
+        result = super().to_representation(shop)
+        if self.context.get("include_slots"):
+            result["invoiceReady"] = shop.owner.is_active
+        return result
+
     def get_deliveryTerms(self, shop):
         return tr(shop.delivery_terms)
 
@@ -77,7 +83,7 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 def public_products():
-    return Product.objects.filter(active=True, shop__active=True).select_related("shop").prefetch_related("translations").order_by("-pk")
+    return Product.objects.filter(active=True, shop__active=True).select_related("shop__owner").prefetch_related("translations").order_by("-pk")
 
 
 @api_view(["GET"])
