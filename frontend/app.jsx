@@ -1265,9 +1265,7 @@ function ProductCard({ item, addToCart }) {
   return <article className="card">
     <a className="product" href={external?.photos ?? ('/products/' + item.id + '/')} {...externalLink}>
       <div className="photo">
-        {external?.illustrationTile ? <div className="florist-catalog-illustration" aria-hidden="true"
-          style={{ backgroundPosition: external.illustrationTile }} /> : <img src={item.image} alt="" loading="lazy" />}
-        {external && <span className="catalog-image-caption">{t("Иллюстрация")}</span>}
+        <img src={item.image} alt="" loading="lazy" />
       </div>
       <div className="product-info"><div><h3 lang={item.contentLanguage}>{item.title}</h3><p lang={item.contentLanguage}>{item.description}</p></div><strong>{money(item.price)}</strong></div>
     </a>
@@ -1412,7 +1410,7 @@ const catalogFloristOffers = astanaFlorists.map((shop) => ({
   contentLanguage: locale,
   title: shop.example[directoryLanguage],
   description: t("Цена из Instagram · наличие у магазина"),
-  image: shop.illustration ? '/static/assets/' + shop.illustration : null,
+  image: '/static/assets/' + shop.photo,
   price: shop.price,
   colors: shop.colors,
   shop: { name: shop.name },
@@ -1421,7 +1419,6 @@ const catalogFloristOffers = astanaFlorists.map((shop) => ({
     profile: astanaFloristsPath + '#' + shop.handle,
     photos: instagramPhotos(shop),
     contact: floristContact(shop),
-    illustrationTile: shop.illustrationTile,
   },
 }));
 

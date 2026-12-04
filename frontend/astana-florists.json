@@ -20,10 +20,10 @@
       "Pink spray rose bouquet"
     ],
     "price": 15000,
-    "illustration": "peony-study/view-0.jpg",
     "colors": [
       "pink"
-    ]
+    ],
+    "photo": "astana/tigo.jpg"
   },
   {
     "name": "Tessa Flowers",
@@ -42,17 +42,15 @@
       "Large floral arrangements. The profile advertises delivery within 60 minutes."
     ],
     "example": [
-      "Сборный букет с голубой гортензией",
-      "Көгілдір гортензиясы бар аралас гүлшоқ",
-      "Mixed bouquet with blue hydrangea"
+      "Розовые кустовые розы с гортензией",
+      "Гортензия мен қызғылт бұта раушандары",
+      "Pink spray roses with hydrangea"
     ],
     "price": 15000,
     "colors": [
-      "blue",
-      "pink",
-      "orange"
+      "pink"
     ],
-    "illustrationTile": "0% 0%"
+    "photo": "astana/tessa.jpg"
   },
   {
     "name": "SS Flowers",
@@ -78,7 +76,7 @@
     "colors": [
       "red"
     ],
-    "illustrationTile": "100% 0%"
+    "photo": "astana/ss.jpg"
   },
   {
     "name": "Flowers Astana Rose",
@@ -96,16 +94,15 @@
       "Rose bouquets and boxed arrangements with delivery in Astana."
     ],
     "example": [
-      "Светлая цветочная композиция в коробке",
-      "Қораптағы ашық түсті гүл композициясы",
-      "Light-colored boxed arrangement"
+      "Букет из альстромерий и хризантем",
+      "Альстромерия мен хризантемадан гүлшоқ",
+      "Alstroemeria and chrysanthemum bouquet"
     ],
-    "price": 19990,
+    "price": 21990,
     "colors": [
-      "white",
-      "pink"
+      "white"
     ],
-    "illustrationTile": "0% 100%"
+    "photo": "astana/rose.jpg"
   },
   {
     "name": "Zhan Flowers",
@@ -134,6 +131,6 @@
       "pink",
       "white"
     ],
-    "illustrationTile": "100% 100%"
+    "photo": "astana/zhan.jpg"
   }
 ]
