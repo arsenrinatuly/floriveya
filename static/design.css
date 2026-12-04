@@ -330,3 +330,38 @@ dialog::backdrop {background:#34162491;backdrop-filter:blur(4px)}
 .review-card img {width:min(100%,210px);aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 .catalog-controls input[type="date"] {max-width:100%;min-width:0}
 @media (max-width:880px) {.top .notice-bell {order:0}}
+
+.florists-entry-wrap {margin-top:-18px;margin-bottom:24px}
+.florists-entry {display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 18px;background:#f2e5e8;border:1px solid var(--line);border-radius:16px;transition:background .2s}
+.florists-entry:hover {background:#f4dce5}
+.florists-entry > span:first-child {display:grid;gap:3px}
+.florists-entry strong {white-space:normal;font-size:1rem}
+.florists-entry > span:first-child > span {font-size:.83rem;color:var(--muted)}
+.florists-entry-arrow {display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;background:#fff9f6;font-size:1.3rem}
+.florists-catalog-entry {margin-top:18px}
+.florists-directory {padding-block:24px 58px}
+.florists-hero {display:grid;grid-template-columns:1fr 1fr;min-height:340px;align-items:stretch;overflow:hidden;border-radius:26px;background:#ead2d7;margin-bottom:25px}
+.florists-hero > div {align-self:center;padding:clamp(24px,5vw,70px)}
+.florists-hero h1 {font:600 clamp(3.25rem,6.4vw,6.25rem)/.9 var(--serif);letter-spacing:-.04em;overflow-wrap:anywhere}
+.florists-hero p {margin:15px 0 20px;color:var(--muted)}
+.florists-hero img {width:100%;height:100%;max-height:460px;object-fit:cover;object-position:50% 46%}
+.florists-hero .button {gap:10px}
+#astana-shops {scroll-margin-top:18px}
+.florists-note {margin-bottom:16px;font-size:.85rem;color:var(--muted)}
+.florists-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.florist-card {display:flex;flex-direction:column;gap:12px;min-width:0;background:#fffaf8;border:1px solid var(--line);border-radius:19px;padding:19px}
+.florist-heading h2 {font:700 clamp(1.85rem,3vw,2.5rem)/1 var(--serif);letter-spacing:-.025em;margin:0}
+.florist-heading a {font-size:.8rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.florist-card p {font-size:.88rem}
+.florist-card .florist-address {color:var(--muted);font-size:.8rem}
+.florist-example {display:flex;justify-content:space-between;gap:8px;align-items:start;margin-top:auto;padding:11px;background:#f6e9ed;border-radius:10px;font-size:.82rem}
+.florist-actions {display:flex;gap:8px;flex-wrap:wrap}
+.florist-actions .button {gap:7px;min-height:44px;padding-inline:12px}
+@media (max-width:980px) {.florists-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px) {
+  .florists-entry-wrap {margin-top:0}
+  .florists-directory {padding-block:18px 36px}
+  .florists-grid,.florists-hero {grid-template-columns:1fr}
+  .florists-hero img {height:auto;aspect-ratio:1.9}
+  .florists-hero h1 {font-size:clamp(2.8rem,11vw,4.6rem)}
+}

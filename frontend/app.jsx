@@ -1,3 +1,4 @@
+import astanaFlorists from './astana-florists.json';
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { formatLocale, languages, languageHref, locale, t } from './i18n.js';
@@ -1384,6 +1385,53 @@ const collectionLinks = [
   { id: 'sweets', title: t("Шоколад и сладости"), image: 'chocolate.jpg' },
 ];
 
+const astanaFloristsPath = '/astana/florists/';
+
+function AstanaFloristsLink() {
+  return <a className="florists-entry" href={astanaFloristsPath}>
+    <span><strong>{t("Цветочные Астаны")}</strong><span>{t("Букеты из Instagram и контакты магазинов")}</span></span>
+    <span aria-hidden="true" className="florists-entry-arrow">→</span>
+  </a>;
+}
+
+function AstanaFlorists() {
+  const languageIndex = { ru: 0, kk: 1, en: 2 }[locale] ?? 0;
+  return <main className="wrap florists-directory">
+    <a className="back-link" href="/">{t("Главная")}</a>
+    <section className="florists-hero" aria-labelledby="florists-title">
+      <div>
+        <h1 id="florists-title">{t("Цветочные Астаны")}</h1>
+        <p>{t("Букеты из Instagram и контакты магазинов")}</p>
+        <a className="button primary" href="#astana-shops">{t("Посмотреть магазины")} <span aria-hidden="true">↓</span></a>
+      </div>
+      <img src="/static/assets/peonies.jpg" alt="" width="512" height="760" />
+    </section>
+    <section id="astana-shops" aria-label={t("Магазины Астаны")}>
+      <p className="florists-note">{t("Цены взяты из актуального в Instagram. Наличие, цену и доставку уточняйте напрямую у магазина.")}</p>
+      <div className="florists-grid">
+        {astanaFlorists.map((shop) => <article className="florist-card" key={shop.handle}>
+          <div className="florist-heading">
+            <h2>{shop.name}</h2>
+            <a href={'https://www.instagram.com/' + shop.handle + '/'} target="_blank" rel="noopener noreferrer">{'@' + shop.handle}</a>
+          </div>
+          <p>{shop.description[languageIndex]}</p>
+          <p className="florist-address">{shop.address[languageIndex]}{shop.hours && ' · ' + shop.hours}</p>
+          <div className="florist-example">
+            <span>{shop.example[languageIndex]}</span>
+            <strong>{money(shop.price)}</strong>
+          </div>
+          <div className="florist-actions">
+            <a className="button primary" href={'https://www.instagram.com/stories/highlights/' + shop.highlight + '/'}
+              target="_blank" rel="noopener noreferrer">{t("Фото и цены")} <span aria-hidden="true">↗︎</span></a>
+            <a className="button outline" href={shop.whatsapp ? 'https://wa.me/' + shop.whatsapp : 'https://www.instagram.com/' + shop.handle + '/'}
+              target="_blank" rel="noopener noreferrer">{shop.whatsapp ? 'WhatsApp' : 'Instagram'}</a>
+          </div>
+        </article>)}
+      </div>
+    </section>
+  </main>;
+}
+
 function Landing({ city, occasions }) {
   return <main className="landing">
     <VideoHero city={city} />
@@ -1400,6 +1448,7 @@ function Landing({ city, occasions }) {
         </a>)}
       </div>
     </section>
+    <div className="wrap florists-entry-wrap"><AstanaFloristsLink /></div>
     <section className="wrap occasion-links" aria-labelledby="occasion-title">
       <h2 id="occasion-title">{t("По случаю")}</h2>
       <div>{occasions.map(({ id, name }) => <a className="button outline" key={id}
@@ -1517,6 +1566,7 @@ function Catalog({ city, categories, occasions, colors, bookingStart, bookingEnd
         <div><p className="eyebrow">{city?.name || t("Казахстан")}</p><h1>{t("Цветы и подарки")}</h1></div>
         <button className="button outline" onClick={chooseCity}>{city ? t("Сменить город") : t("Выбрать город")}</button>
       </div>
+      {city?.name_ru === 'Астана' && <div className="florists-catalog-entry"><AstanaFloristsLink /></div>}
       <div className="filters catalog-categories" role="group" aria-label={t("Категории")}>
         {[{ id: '', name: t("Все товары") }, ...categories].map((item) => <button type="button" key={item.id}
           aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>{item.name}</button>)}
@@ -1606,7 +1656,7 @@ function App() {
         if (!cityId && settings.detectedCity) setCityId(settings.detectedCity);
         return;
       }
-      if (sellerPage || !settings.cities.length || settings.cities.some((city) => city.id === cityId)) return;
+      if (sellerPage || page?.type === 'astana-florists' || !settings.cities.length || settings.cities.some((city) => city.id === cityId)) return;
       if (settings.cities.some((city) => city.id === settings.detectedCity)) setCityId(settings.detectedCity);
       else setView('city');
     });
@@ -1715,7 +1765,7 @@ function App() {
     </header>
     {error && <div className="wrap top-error"><ErrorText error={error} />{!data && <button onClick={initialize} className="button outline">{t("Повторить")}</button>}</div>}
     {!data && busy && <Loader block label={t("Загрузка страницы")} />}
-    {data && (sellerPage ? <Seller categories={data.categories} occasions={data.occasions ?? []} colors={data.colors ?? []} cities={data.cities} onApproval={setUser} user={user} publicDemo={data.publicDemo} openAuth={() => account('login')} /> :
+    {page?.type === 'astana-florists' ? <AstanaFlorists /> : data && (sellerPage ? <Seller categories={data.categories} occasions={data.occasions ?? []} colors={data.colors ?? []} cities={data.cities} onApproval={setUser} user={user} publicDemo={data.publicDemo} openAuth={() => account('login')} /> :
       page?.type === 'product' ? <ProductPage item={page.product} city={page} checkout={checkout} addToCart={addToCart} /> :
       page?.type === 'shop' ? <ShopPage page={page} addToCart={addToCart} /> :
       page ? <Catalog city={city} categories={data.categories} occasions={data.occasions ?? []} colors={data.colors ?? []} bookingStart={data.bookingStart} bookingEnd={data.bookingEnd} chooseCity={() => setView('city')} addToCart={addToCart} /> : <Landing city={city} occasions={data.occasions ?? []} />)}

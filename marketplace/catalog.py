@@ -217,3 +217,13 @@ def catalog_page(request):
     return render(request, "index.html", {
         "page_data": {"type": "catalog"}, "page_title": tr("Цветы и подарки"),
     })
+
+
+@ensure_csrf_cookie
+@require_safe
+def astana_florists_page(request):
+    return render(request, "index.html", {
+        "page_data": {"type": "astana-florists"},
+        "page_title": tr("Цветочные Астаны"),
+        "page_description": tr("Локальные цветочные Астаны с примерами букетов, ценами из Instagram и контактами."),
+    })

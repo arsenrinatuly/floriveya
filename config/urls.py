@@ -10,6 +10,7 @@ urlpatterns = [
     path("", views.page),
     path("seller/", views.page),
     path("catalog/", catalog.catalog_page),
+    path("astana/florists/", catalog.astana_florists_page),
     path("terms/", views.legal_page, {"document": "terms"}),
     path("privacy/", views.legal_page, {"document": "privacy"}),
     path("admin/login/", views.admin_login),

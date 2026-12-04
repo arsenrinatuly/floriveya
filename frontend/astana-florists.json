@@ -1,0 +1,54 @@
+[
+  {
+    "name": "Tigo Flowers",
+    "handle": "tigo_flowers_astana",
+    "highlight": "18085541962708700",
+    "address": ["пр-т Тәуелсіздік, 28", "Тәуелсіздік даңғылы, 28", "28 Tauelsizdik Ave."],
+    "hours": "09:00–00:30",
+    "description": ["Розы, сборные букеты и наборы с бенто-тортом.", "Раушан, аралас гүлшоқтар және бенто торты бар жиынтықтар.", "Roses, mixed bouquets and bento cake sets."],
+    "example": ["Букет розовых кустовых роз", "Қызғылт бұта раушандарынан гүлшоқ", "Pink spray rose bouquet"],
+    "price": 15000
+  },
+  {
+    "name": "Tessa Flowers",
+    "handle": "tessa_flowerss",
+    "highlight": "18099766379560871",
+    "whatsapp": "77052610707",
+    "address": ["пр-т Тәуелсіздік, 58", "Тәуелсіздік даңғылы, 58", "58 Tauelsizdik Ave."],
+    "hours": "09:00–01:00",
+    "description": ["Объёмные авторские букеты. В профиле заявлена доставка за 60 минут.", "Көлемді авторлық гүлшоқтар. Профильде 60 минутта жеткізетіні көрсетілген.", "Large floral arrangements. The profile advertises delivery within 60 minutes."],
+    "example": ["Сборный букет с голубой гортензией", "Көгілдір гортензиясы бар аралас гүлшоқ", "Mixed bouquet with blue hydrangea"],
+    "price": 15000
+  },
+  {
+    "name": "SS Flowers",
+    "handle": "ss_flowers_astana",
+    "highlight": "18319981561270986",
+    "address": ["ул. Сулутобе, 7", "Сұлутөбе көшесі, 7", "7 Sulutobe St."],
+    "hours": "10:00–00:00",
+    "description": ["Монобукеты из роз и композиции с гортензией. Время указано для доставки.", "Раушан моногүлшоқтары және гортензия композициялары. Көрсетілген уақыт — жеткізу уақыты.", "Rose bouquets and hydrangea arrangements. Listed hours are for delivery."],
+    "example": ["Букет из 51 красной розы", "51 қызыл раушаннан гүлшоқ", "51 red roses"],
+    "price": 19000
+  },
+  {
+    "name": "Flowers Astana Rose",
+    "handle": "flowers_astana_rose",
+    "highlight": "18091198522641180",
+    "whatsapp": "77012151455",
+    "address": ["ул. Сыганак, 14", "Сығанақ көшесі, 14", "14 Syganak St."],
+    "description": ["Монобукеты из роз и цветочные композиции в коробках с доставкой по Астане.", "Раушан моногүлшоқтары және қораптағы гүл композициялары. Астана бойынша жеткізу бар.", "Rose bouquets and boxed arrangements with delivery in Astana."],
+    "example": ["Светлая цветочная композиция в коробке", "Қораптағы ашық түсті гүл композициясы", "Light-colored boxed arrangement"],
+    "price": 19990
+  },
+  {
+    "name": "Zhan Flowers",
+    "handle": "zhanflowers.ast",
+    "highlight": "17900030118216973",
+    "whatsapp": "77071055252",
+    "address": ["ул. Әнет Баба, 2", "Әнет Баба көшесі, 2", "2 Anet Baba St."],
+    "hours": "24/7",
+    "description": ["Сборные букеты и коробки с цветами. В профиле заявлена круглосуточная доставка.", "Аралас гүлшоқтар және қораптағы гүлдер. Профильде тәулік бойы жеткізетіні көрсетілген.", "Mixed bouquets and boxed flowers. The profile advertises round-the-clock delivery."],
+    "example": ["Коробка с голубой гортензией и розами", "Көгілдір гортензия мен раушан салынған қорап", "Box with blue hydrangea and roses"],
+    "price": 15900
+  }
+]
