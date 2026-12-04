@@ -65,3 +65,52 @@ class AstanaCatalogTests(TestCase):
         self.assertEqual(invoiced.json()["order"]["status"], "invoiced")
         confirmed = self.client.post(f"/api/seller/orders/{order['id']}/confirm/")
         self.assertEqual(confirmed.json()["order"]["status"], "confirmed")
+
+    def test_rehearsal_accounts_can_process_only_rehearsal_orders(self):
+        from pathlib import Path
+
+        from .models import Order
+        from .sandbox import REHEARSAL_BUYER_PHONE, REHEARSAL_SELLERS
+
+        city = City.objects.create(name="Астана")
+        users = get_user_model().objects
+        with TemporaryDirectory() as directory, self.settings(MEDIA_ROOT=directory):
+            call_command("publish_astana_catalog", stdout=StringIO())
+            path = Path(directory) / "access.md"
+            call_command("create_astana_rehearsal_accounts", credentials_file=path, stdout=StringIO())
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertIn("Tigo Flowers", path.read_text())
+
+        item = Product.objects.get(shop__city=city, shop__name="Tigo Flowers")
+        item.stock = 1
+        item.save(update_fields=["stock"])
+        buyer = users.create_user(username="customer")
+        rehearsal_buyer = users.get(username=REHEARSAL_BUYER_PHONE)
+        real_order = Order.objects.create(
+            request_id=uuid4(), buyer=buyer, shop=item.shop, product=item,
+            title=item.title, city=city.name, price=item.price, phone="+77011234567",
+        )
+        self.client.force_login(rehearsal_buyer)
+        response = self.client.post("/api/orders/", {
+            "product": item.pk, "phone": rehearsal_buyer.username, "address": "Адрес для показа",
+            "requestId": str(uuid4()),
+        }, content_type="application/json")
+        self.assertEqual(response.status_code, 201, response.content)
+        order_id = response.json()["order"]["id"]
+        item.refresh_from_db()
+        self.assertEqual(item.stock, 1)
+        seller = users.get(username=REHEARSAL_SELLERS["tigo_flowers_astana"])
+        self.client.force_login(seller)
+        self.assertEqual([order["id"] for order in self.client.get("/api/seller/").json()["orders"]], [order_id])
+        self.assertEqual([event["order"] for event in self.client.get("/api/notifications/").json()["items"]], [order_id])
+        self.assertEqual(self.client.post(f"/api/seller/orders/{real_order.pk}/invoice/").status_code, 404)
+        self.assertEqual(self.client.post(f"/api/seller/orders/{order_id}/invoice/", {
+            "invoice": "PREVIEW-01",
+        }, content_type="application/json").status_code, 200)
+
+        item.shop.owner = users.create_user(username="real-seller")
+        item.shop.save(update_fields=["owner"])
+        self.client.force_login(item.shop.owner)
+        self.assertEqual(
+            [order["id"] for order in self.client.get("/api/seller/").json()["orders"]], [str(real_order.pk)],
+        )

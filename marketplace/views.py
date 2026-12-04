@@ -29,7 +29,10 @@ from .i18n import LANGUAGES, SITE_LANGUAGE, city_label, tr
 from .product_translation import refresh_translations, translation_snapshot
 from .catalog import ProductSerializer, ShopSerializer, product_photos
 from .reservations import expire_orders, finish_order, orders_for_products
-from .sandbox import SHARED_TEST_HANDLES, TEST_BUYER_PHONE
+from .sandbox import (
+    REHEARSAL_BUYER_PHONE, REHEARSAL_HANDLES, REHEARSAL_SELLER_PHONES,
+    SHARED_TEST_HANDLES, TEST_BUYER_PHONE, seller_order_scope,
+)
 from .reviews import review_data
 from .social_links import normalize_social_links, public_social_links
 
@@ -76,6 +79,7 @@ def profile(user):
         "sharedTestAccount": settings.PUBLIC_DEMO and user.username in SHARED_TEST_HANDLES,
         "name": user.first_name or user.username,
         "phone": user.username,
+        "rehearsal": user.username == REHEARSAL_BUYER_PHONE,
         "seller": Shop.objects.filter(owner=user).exists(),
     }
 
@@ -146,7 +150,7 @@ def account(request, action):
     if fields:
         return JsonResponse({"error": tr("Проверьте поля формы."), "fields": {key: tr(value) for key, value in fields.items()}}, status=400)
     shared = settings.PUBLIC_DEMO and phone in SHARED_TEST_HANDLES
-    if action == "signup" and shared:
+    if action == "signup" and (shared or phone in REHEARSAL_HANDLES):
         return fail("Этот номер уже используется. Войдите или укажите другой номер.", 409)
     identity = f"{phone}:{client_bucket(request)}" if shared else phone
     if (seconds := throttle(request, action, identity)) is not None:
@@ -245,6 +249,7 @@ def order_data(order, seller=False):
         "invoice": invoice if order.status not in {Order.Status.CANCELLED, Order.Status.EXPIRED} else "",
         "invoiceDueAt": order.invoice_due_at.isoformat() if order.invoice_due_at else None,
         "preview": settings.PUBLIC_DEMO,
+        "rehearsal": order.buyer.username == REHEARSAL_BUYER_PHONE if seller else False,
         "address": "" if settings.PUBLIC_DEMO else order.address, "note": order.note, "createdAt": order.created_at.isoformat(),
         "recipientName": order.recipient_name, "recipientPhone": order.recipient_phone,
         "history": [
@@ -346,6 +351,9 @@ def place_order(buyer, request_id, quantities, data, contacts):
 
     first = products[next(iter(quantities))]
     shop = first.shop
+    rehearsal = buyer.username == REHEARSAL_BUYER_PHONE
+    if rehearsal and shop.owner.username not in REHEARSAL_SELLER_PHONES:
+        return fail("Для показа выберите одну из подключённых цветочных Астаны.", 409)
     if any(product.shop_id != shop.pk for product in products.values()):
         return fail("В одном заказе могут быть товары только одного магазина.")
 
@@ -388,7 +396,7 @@ def place_order(buyer, request_id, quantities, data, contacts):
     )
     if created:
         for product_id in sorted(quantities):
-            if products[product_id].stock is not None:
+            if not rehearsal and products[product_id].stock is not None:
                 Product.objects.filter(pk=product_id).update(stock=F("stock") - quantities[product_id])
         OrderItem.objects.bulk_create([
             OrderItem(
@@ -398,7 +406,7 @@ def place_order(buyer, request_id, quantities, data, contacts):
                     if entry.is_current(products[line["product"]])
                 },
                 unit_price=line["unitPrice"], quantity=line["quantity"],
-                stock_reserved=products[line["product"]].stock is not None,
+                stock_reserved=not rehearsal and products[line["product"]].stock is not None,
             ) for line in lines
         ])
     return JsonResponse({"order": order_data(order)}, status=201 if created else 200)
@@ -474,9 +482,9 @@ def seller(request):
     if not shops.exists():
         return fail("К вашему аккаунту пока не подключён магазин.", 403)
     products = Product.objects.filter(shop__in=shops).select_related("shop").prefetch_related("photos", "translations").order_by("-pk")
-    incoming = Order.objects.filter(shop__in=shops)
+    incoming = Order.objects.filter(seller_order_scope(request.user))
     expire_orders(incoming)
-    incoming = incoming.select_related("shop").prefetch_related("items")
+    incoming = incoming.select_related("shop", "buyer").prefetch_related("items")
     return JsonResponse({
         "shops": [seller_shop_data(shop) for shop in shops],
         "products": [seller_product_data(product) for product in products],
@@ -492,9 +500,9 @@ def seller_shop_orders(request, shop_id):
     shop = Shop.objects.filter(pk=shop_id, owner=request.user).first()
     if shop is None:
         return fail("Магазин не найден.", 404)
-    incoming = Order.objects.filter(shop=shop)
+    incoming = Order.objects.filter(seller_order_scope(request.user), shop=shop)
     expire_orders(incoming)
-    incoming = incoming.select_related("shop").prefetch_related("items")
+    incoming = incoming.select_related("shop", "buyer").prefetch_related("items")
     return JsonResponse({"orders": [order_data(order, seller=True) for order in incoming]})
 
 
@@ -703,6 +711,8 @@ def seller_refresh_translations(request, shop_id, product_id):
 def buyer_review(request, order_id):
     if not request.user.is_authenticated:
         return fail("Войдите, чтобы продолжить.", 401)
+    if request.user.username == REHEARSAL_BUYER_PHONE:
+        return fail("Отзывы доступны после покупки у магазина.", 403)
     owned = Order.objects.filter(pk=order_id, buyer=request.user)
     if not owned.exists():
         return fail("Заказ не найден.", 404)
@@ -743,9 +753,8 @@ def buyer_review(request, order_id):
 def order_bouquet_photo(request, order_id):
     if not request.user.is_authenticated:
         return fail("Фотография не найдена.", 404)
-    photo = OrderBouquetPhoto.objects.filter(order_id=order_id).filter(
-        Q(order__buyer=request.user) | Q(order__shop__owner=request.user),
-    ).first()
+    visible = Order.objects.filter(pk=order_id).filter(Q(buyer=request.user) | seller_order_scope(request.user))
+    photo = OrderBouquetPhoto.objects.filter(order__in=visible).first()
     if photo is None:
         return fail("Фотография не найдена.", 404)
     return HttpResponse(bytes(photo.content) if request.method == "GET" else b"", content_type="image/jpeg")
@@ -756,7 +765,7 @@ def order_bouquet_photo(request, order_id):
 def seller_bouquet_photo(request, order_id):
     if not request.user.is_authenticated:
         return fail("Войдите, чтобы продолжить.", 401)
-    owned = Order.objects.filter(pk=order_id, shop__owner=request.user)
+    owned = Order.objects.filter(seller_order_scope(request.user), pk=order_id)
     if not owned.exists():
         return fail("Заказ не найден.", 404)
     upload = request.FILES.get("image")
@@ -791,7 +800,7 @@ FULFILLMENT_TRANSITIONS = {
 def seller_order(request, order_id, action):
     if not request.user.is_authenticated:
         return fail("Войдите, чтобы продолжить.", 401)
-    visible = Order.objects.filter(pk=order_id, shop__owner=request.user)
+    visible = Order.objects.filter(seller_order_scope(request.user), pk=order_id)
     if visible.select_for_update(of=("self",)).only("pk").first() is None:
         return fail("Заказ не найден.", 404)
     if action == "invoice":

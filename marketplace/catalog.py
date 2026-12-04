@@ -16,6 +16,7 @@ from .i18n import SITE_LANGUAGE, city_label, tr
 from .models import City, Order, Product, Shop
 from .reservations import expire_orders, orders_for_products
 from .social_links import public_social_links
+from .sandbox import REHEARSAL_SELLER_PHONES
 from .reviews import shop_reviews
 
 PLACEHOLDERS = {
@@ -33,7 +34,7 @@ class ShopSerializer(serializers.ModelSerializer):
     def to_representation(self, shop):
         result = super().to_representation(shop)
         if self.context.get("include_slots"):
-            result["invoiceReady"] = shop.owner.is_active
+            result["invoiceReady"] = shop.owner.is_active and shop.owner.username not in REHEARSAL_SELLER_PHONES
         return result
 
     def get_deliveryTerms(self, shop):

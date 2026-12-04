@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods
 
 from .i18n import tr
 from .models import NotificationState, Order
+from .sandbox import seller_order_scope
 
 BUYER_EVENTS = {
     "invoiced_at": "Магазин выставил счёт",
@@ -45,7 +46,7 @@ def notifications(request):
         matching = owned.filter(**{field + "__range": (since, now)}).order_by("-" + field)
         events.extend((timestamp, ident, label, shop, False) for ident, timestamp, shop in
                       matching.values_list("pk", field, "shop__name")[:40])
-    seller_orders = Order.objects.filter(shop__owner=request.user, created_at__range=(since, now))
+    seller_orders = Order.objects.filter(seller_order_scope(request.user), created_at__range=(since, now))
     events.extend((timestamp, ident, "Новый заказ", shop, True) for ident, timestamp, shop in
                   seller_orders.values_list("pk", "created_at", "shop__name")[:40])
     due = seller_orders.filter(status=Order.Status.NEW, created_at__lte=now - INVOICE_REMINDER).filter(

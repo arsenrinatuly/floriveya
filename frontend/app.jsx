@@ -355,7 +355,9 @@ function Checkout({ item, cart, user, onAuth, onOrder, publicDemo, unavailable, 
           <label>{t("Телефон получателя")}<input name="recipientPhone" type="tel" maxLength={22} /></label>
         </details>
         <label>{t("Комментарий к заказу")}<textarea name="note" maxLength={500} rows={2} /></label>
-        <p className="dialog-note">{shop?.invoiceReady === false
+        <p className="dialog-note">{user.rehearsal
+          ? t("Заказ для показа. Используйте условный адрес и телефон этого аккаунта.")
+          : shop?.invoiceReady === false
           ? t("Заказ сохранится. Магазин сможет выставить счёт после подключения кабинета.")
           : t("Магазин получит заказ и выставит счёт по указанному номеру.")}</p></>}
         <DeliveryOptions slots={shop?.deliverySlots} />
@@ -727,7 +729,9 @@ function ShopOrder({ order, onSave, publicDemo }) {
     }}>
       {publicDemo ? <p className="dialog-note">{t("Счёт сохраняется на сайте без отправки покупателю.")}</p> : <>
         <label>{t("Номер счёта или ссылка")}<input name="invoice" maxLength={200} required /></label>
-        <p className="dialog-note">{t("Сначала выставьте счёт покупателю по телефону через вашу платёжную систему.")}</p>
+        <p className="dialog-note">{order.rehearsal
+          ? t("Заказ для показа. Укажите условный номер счёта.")
+          : t("Сначала выставьте счёт покупателю по телефону через вашу платёжную систему.")}</p>
       </>}
       <button className="button primary" disabled={busy}><PendingLabel busy={busy}>{t("Отметить счёт выставленным")}</PendingLabel></button>
     </form>}
