@@ -30,9 +30,14 @@ class Command(BaseCommand):
             raise CommandError("Сначала загрузите города командой load_cities.")
 
         added = 0
+        logos = 0
         # The existing catalog presents the newest product first.
         for entry in reversed(entries):
             shop = self.resolve_shop(city, entry)
+            if not shop.logo:
+                logo = root / "static" / "assets" / entry["logo"]
+                shop.logo.save(f"astana-{entry['handle']}{logo.suffix}", ContentFile(logo.read_bytes()))
+                logos += 1
             product, created = Product.objects.get_or_create(
                 shop=shop, title=entry["example"][0],
                 defaults={
@@ -65,7 +70,7 @@ class Command(BaseCommand):
             for phone, name, _ in DEMO_ACCOUNTS
         )
         self.stdout.write(self.style.SUCCESS(
-            f"Букетов добавлено: {added}. Демотоваров снято: {archived}. Демоаккаунтов отключено: {disabled_accounts}."
+            f"Букетов добавлено: {added}. Логотипов добавлено: {logos}. Демотоваров снято: {archived}. Демоаккаунтов отключено: {disabled_accounts}."
         ))
 
     def resolve_shop(self, city, entry):

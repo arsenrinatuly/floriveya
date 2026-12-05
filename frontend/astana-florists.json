@@ -23,7 +23,8 @@
     "colors": [
       "pink"
     ],
-    "photo": "astana/tigo.jpg"
+    "photo": "astana/tigo.jpg",
+    "logo": "astana/logos/tigo.jpg"
   },
   {
     "name": "Tessa Flowers",
@@ -50,7 +51,8 @@
     "colors": [
       "pink"
     ],
-    "photo": "astana/tessa.jpg"
+    "photo": "astana/tessa.jpg",
+    "logo": "astana/logos/tessa.jpg"
   },
   {
     "name": "SS Flowers",
@@ -76,7 +78,8 @@
     "colors": [
       "red"
     ],
-    "photo": "astana/ss.jpg"
+    "photo": "astana/ss.jpg",
+    "logo": "astana/logos/ss.jpg"
   },
   {
     "name": "Flowers Astana Rose",
@@ -102,7 +105,8 @@
     "colors": [
       "white"
     ],
-    "photo": "astana/rose.jpg"
+    "photo": "astana/rose.jpg",
+    "logo": "astana/logos/rose.jpg"
   },
   {
     "name": "Zhan Flowers",
@@ -131,6 +135,7 @@
       "pink",
       "white"
     ],
-    "photo": "astana/zhan.jpg"
+    "photo": "astana/zhan.jpg",
+    "logo": "astana/logos/zhan.jpg"
   }
 ]

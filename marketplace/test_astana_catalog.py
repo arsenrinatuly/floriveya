@@ -25,6 +25,8 @@ class AstanaCatalogTests(TestCase):
             call_command("publish_astana_catalog", stdout=StringIO())
             cards = self.client.get("/api/catalog/", {"city": city.pk}).json()["products"]
             self.assertEqual(len(cards), 5)
+            self.assertTrue(all(card["shop"]["logo"].startswith("/media/shops/astana-") for card in cards))
+            self.assertEqual(len({card["shop"]["logo"] for card in cards}), 5)
             product = Product.objects.get(pk=cards[0]["id"])
             self.assertEqual((product.shop.name, product.price), ("Tigo Flowers", 23000))
             self.assertTrue(product.image.storage.exists(product.image.name))
